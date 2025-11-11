@@ -1,3 +1,18 @@
+let userPoint = 0
+let computerPoint = 0
+let round = 0
+let isGaming = true
+
+const rockButton = document.querySelector("#rock-btn")
+const paperButton = document.querySelector("#paper-btn")
+const scissorsButton = document.querySelector("#scissors-btn")
+const resultDiv = document.querySelector("#results")
+
+rockButton.addEventListener("click", () => playRound(getComputerChoice(), "ROCK"))
+paperButton.addEventListener("click", () => playRound(getComputerChoice(), "PAPER"))
+scissorsButton.addEventListener("click", () => playRound(getComputerChoice(), "SCISSORS"))
+
+
 function getComputerChoice() {
     const choiceIndex = Math.floor(Math.random() * 3)
     let choice;
@@ -19,54 +34,67 @@ function getUserChoice() {
 }
 
 function playRound(computerChoice, userChoice) {
+    if (!isGaming) {
+        resultDiv.replaceChildren()
+        userPoint = 0
+        computerPoint = 0
+        isGaming = true
+        round = 0
+    }
+
+    round++
+    let resultMessage = `Round ${round}: `
+
     if (computerChoice === userChoice) {
-        console.log("Draw!")
-        return "draw"
+        resultMessage += "Draw!"
+        userPoint++
+        computerPoint++
+    } else {    
+        if (computerChoice === "ROCK") {
+            if (userChoice === "PAPER") {
+                resultMessage += "You win!"
+                userPoint++
+            } else {
+            resultMessage += "You lose!"
+            computerPoint++
+            }
+        }
+
+        if (computerChoice === "PAPER") {
+            if (userChoice === "SCISSORS") {
+                resultMessage += "You win!"
+                userPoint++
+            } else {
+            resultMessage += "You lose!"
+            computerPoint++
+            }
+        }
+
+        if (computerChoice === "SCISSORS") {
+            if (userChoice === "ROCK") {
+                resultMessage += "You win!"
+                userPoint++
+            } else {
+            resultMessage += "You lose!"
+            computerPoint++
+            }
+        }
     }
 
-    if (computerChoice === "ROCK") {
-        if (userChoice === "PAPER") {
-            console.log("You win!")
-            return "user"
-        }
-        console.log("You lose!")
-        return "computer"
-    }
-
-    if (computerChoice === "PAPER") {
-        if (userChoice === "SCISSORS") {
-            console.log("You win!")
-            return "user"
-        }
-        console.log("You lose!")
-        return "computer"
-    }
-
-    if (computerChoice === "SCISSORS") {
-        if (userChoice === "ROCK") {
-            console.log("You win!")
-            return "user"
-        }
-        console.log("You lose!")
-        return "computer"
+    const roundResultParagraph = document.createElement("p")
+    roundResultParagraph.textContent += resultMessage
+    resultDiv.appendChild(roundResultParagraph)
+    
+    if (round === 5) {
+        endGame()
     }
 }
 
-function playGame() {
-    let userPoint = 0
-    let computerPoint = 0
+function endGame() {
     let winner;
-    for (let i = 0; i < 5; i++) {
-        result = playRound(getComputerChoice(), getUserChoice())
-        if (result === "draw") {
-            userPoint++
-            computerPoint++
-        } else if (result === "user") {
-            userPoint++
-        } else {
-            computerPoint++
-        }
-    }
+    const gameResultParagraph = document.createElement("p")
+    const userPointParagraph = document.createElement("p")
+    const computerPointParagraph = document.createElement("p")
     
     if (userPoint === computerPoint) {
         winner = null
@@ -76,9 +104,12 @@ function playGame() {
         winner = "Computer"
     }
 
-    console.log(`Game over! ${winner ? `Winner: ${winner}` : "It's a draw!"}
-        Your points: ${userPoint}
-        Computer's points: ${computerPoint}`)
-}
+    gameResultParagraph.textContent = `Game over! ${winner ? `Winner: ${winner}` : "It's a draw!"}`
+    userPointParagraph.textContent = `Your points: ${userPoint}`
+    computerPointParagraph.textContent = `Computer's points: ${computerPoint}`
 
-playGame()
+    resultDiv.appendChild(gameResultParagraph)
+    resultDiv.appendChild(userPointParagraph)
+    resultDiv.appendChild(computerPointParagraph)
+    isGaming = false
+}
